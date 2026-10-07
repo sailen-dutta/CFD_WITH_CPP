@@ -87,6 +87,7 @@ add_executable(test_reconstruction
 
 target_link_libraries(test_reconstruction
     PRIVATE
+    	boundaryconditions
         reconstruction
         GTest::gtest_main
 )

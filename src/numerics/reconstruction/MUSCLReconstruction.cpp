@@ -13,11 +13,11 @@ void MUSCLReconstruction::reconstruct(const Field1D& U, size_t interface, Vector
 
     /* Interface is between cell i and cell i+1 */
     const std::size_t i   = interface;
-    const std::size_t ip1 = (i + 1) % N;
+    const std::size_t ip1 = i + 1;
 
     /* Neighbours required for slopes */
-    const std::size_t im1 = (i == 0) ? N - 1 : i - 1;
-    const std::size_t ip2 = (i + 2) % N;
+    const std::size_t im1 = i - 1;
+    const std::size_t ip2 = i + 2;
 
     /* slope_i stores the limited slope of every conserved variable in cell i.
         
