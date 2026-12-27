@@ -3,5 +3,5 @@
 
 class ForwardEuler : public TimeIntegrator {
     public:
-        void advance(Field1D& u, const SpatialOperator& op, double dt) const override;
+        void advance(Field1D& u, const SpatialOperator& op, const BoundaryCondition& bc, double time, double dt) const override;
 };
