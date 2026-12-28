@@ -1,203 +1,134 @@
 # CFD_WITH_CPP
 
-An ongoing open-source Computational Fluid Dynamics (CFD) project written in modern C++.
+An ongoing open-source Computational Fluid Dynamics (CFD) project written in modern C++20.
 
-This project is developed from scratch as a learning platform to strengthen my understanding of:
+The project is developed from scratch as a learning and research platform to connect CFD theory with practical scientific software engineering. Its initial focus is one-dimensional hyperbolic conservation laws, with a longer-term goal of developing a two-dimensional incompressible-flow solver.
 
-- numerical methods for CFD
-- finite-volume methods
-- modern C++ software design
-- scientific computing architecture
-- high-performance computing concepts
+## Objectives
 
-The objective is not only to implement CFD algorithms, but also to design a clean, extensible solver framework similar in philosophy to larger scientific codes.
-
----
-
-## Motivation
-
-I come from a background in Computational Fluid Dynamics and numerical methods.
-
-This repository is a long-term personal project to combine CFD theory with practical software engineering.  
-Every major component is implemented manually to better understand the underlying algorithms instead of relying on existing CFD libraries.
-
-Key learning goals:
-
-- Implement CFD methods from first principles
-- Develop maintainable modern C++ code
-- Learn object-oriented design for scientific applications
-- Build reusable solver infrastructure
-- Practice testing and validation workflows
-- Explore performance optimization and HPC techniques
+- Implement numerical methods for CFD from first principles.
+- Develop maintainable, modular modern C++ software.
+- Build reusable infrastructure for scientific simulations.
+- Establish correctness through unit tests and numerical verification.
+- Explore high-performance computing techniques after the numerical foundations are established.
 
 ---
 
-# Current Features
+## Current Capabilities
 
-## Core Infrastructure
+### Core infrastructure
 
-- Custom dynamic `Vector` class
-- Structured 1D mesh (`Grid1D`)
-- Scalar solution field abstraction (`Field1D`)
-- Modular CMake build system
-- Unit testing using Google Test
-- JSON-driven runtime configuration
+- Custom dynamic `Vector` class.
+- Structured one-dimensional mesh (`Grid1D`).
+- Multi-variable solution field abstraction (`Field1D`).
+- Modular CMake build system using C++20.
+- Unit testing with GoogleTest.
+- JSON-driven runtime configuration.
 
----
+### Governing equations
 
-# Numerical Methods
+Implemented equation models:
 
-## Governing Equations
+- One-dimensional linear advection.
+- One-dimensional inviscid Burgers equation.
+- One-dimensional compressible Euler equations.
 
-Currently supported:
+The Euler equation implementation is available; the Sod shock-tube problem remains part of the planned verification work.
 
-- 1D Linear Advection Equation
-- 1D Inviscid Burgers Equation
+### Spatial discretization
 
----
+The solver uses a conservative finite-volume formulation with numerical fluxes and reconstruction at cell interfaces.
 
-## Spatial Discretization
+Implemented numerical flux:
 
-Finite Volume Method (FVM) framework:
+- Rusanov (local Lax-Friedrichs) flux.
 
-- Conservative finite-volume formulation
-- Numerical flux abstraction
-- Reconstruction-based interface calculation
+Implemented reconstruction methods:
 
-Implemented flux methods:
+- Piecewise constant reconstruction (first order).
+- MUSCL reconstruction (second order).
 
-- Rusanov / Local Lax-Friedrichs flux
+Implemented slope limiters:
 
-Implemented reconstruction schemes:
+- Unlimited.
+- Minmod.
+- Van Leer.
+- Superbee.
 
-- Piecewise constant reconstruction (first-order)
-- MUSCL reconstruction (second-order)
-- Minmod slope limiter
+### Time integration
 
-Planned:
+The time-integration framework currently provides:
 
-- Higher-order limiters
-- WENO reconstruction
-- Additional approximate Riemann solvers
+- Forward Euler.
+- Second-order Runge-Kutta (Heun's method).
+- SSPRK3 (third-order strong-stability-preserving Runge-Kutta).
 
----
+Integration of ghost cells and boundary conditions throughout the time-integration stages is under development. The intended treatment is to apply boundary conditions before every spatial-operator evaluation, including intermediate Runge-Kutta stages.
 
-## Time Integration
+### Boundary conditions and ghost cells
 
-Runtime-selectable time integration framework:
-
-Implemented:
-
-- Forward Euler
-- Second-order Runge-Kutta (RK2)
-- SSPRK3 (Strong Stability Preserving Runge-Kutta)
-
-Planned:
-
-- Classical RK4
-- Implicit schemes
-- Dual-time stepping experiments
+The field infrastructure supports ghost-cell storage. Boundary-condition and time-integrator integration is being completed and tested; this capability should therefore be considered work in progress rather than a fully validated end-to-end solver feature.
 
 ---
 
-# Software Architecture
+## Software Architecture
 
-The solver uses modular C++ design concepts:
+The code is organised around interfaces between the time integrator, spatial operator, numerical flux, reconstruction, slope limiter, equation model, mesh and solution field.
 
-- Abstract interfaces
-- Runtime polymorphism
-- Factory pattern
-- Function pointer based registries
-- Dependency injection between solver components
+The design uses:
 
-Current factories:
+- Abstract interfaces and runtime polymorphism.
+- Factory-based component selection.
+- Function-pointer-based registries.
+- Dependency injection between solver components.
 
-- Time Integrator Factory
-- Output Writer Factory
-- Initial Condition Factory
+Implemented factories include:
 
-Planned:
+- Time integrator factory.
+- Output writer factory.
+- Initial condition factory.
+- Reconstruction factory.
+- Numerical flux factory.
+- Slope limiter factory.
 
-- Reconstruction Factory
-- Flux Factory
-- Boundary Condition Factory
-
----
-
-# Input Configuration
-
-Simulations are controlled using JSON files.
-
-Example:
-
-```json
-{
-    "physics": {
-        "equation": "burgers"
-    },
-
-    "numerics": {
-        "flux": "rusanov",
-        "reconstruction": "muscl",
-        "time_integrator": "ssprk3"
-    },
-
-    "initial_condition": {
-        "type": "gaussian"
-    }
-}
-```
-
-This allows changing numerical methods without recompilation.
+A boundary-condition factory is not yet implemented.
 
 ---
 
-# Output Support
+## Input Configuration
+
+Simulations are configured using JSON files. Numerical components can be selected at runtime through the configuration system.
+
+For example, a configuration can specify the governing equation, numerical flux, reconstruction method, time integrator and initial condition. Refer to the files in `config/` for the configuration format supported by the current application.
+
+---
+
+## Output and Analysis
 
 Supported output formats:
 
-- CSV
-- Tecplot ASCII
-- VTK
+- CSV.
+- Tecplot ASCII.
+- VTK.
 
-Additional run information:
+The project also includes Python utilities for:
 
-- Simulation metadata
-- Numerical configuration summary
-- Regression comparison support
+- Solution visualization.
+- Comparing numerical solutions.
+- Regression comparisons.
+- Numerical error analysis.
 
----
-
-# Python Utilities
-
-Python scripts are used for:
-
-- Solution visualization
-- Comparing numerical schemes
-- Regression checks
-- Error analysis
-
-Libraries:
-
-- NumPy
-- Pandas
-- Matplotlib
+The Python utilities use NumPy, Pandas and Matplotlib.
 
 ---
 
-# Testing
+## Testing and Verification
 
-The project uses Google Test.
+The project uses GoogleTest for unit testing. Tests cover core data structures and numerical components, including equation models, fluxes, spatial operators, reconstruction, limiters, boundary conditions, time integrators and factories as these components are developed.
 
-Current tests cover:
+Unit tests check individual component behaviour. Separate numerical verification cases are used to assess the accuracy and behaviour of complete simulations. The Sod shock-tube problem is a planned verification milestone for the Euler solver.
 
-- Vector operations
-- Grid generation
-- Field operations
-- Error analysis utilities
-- Numerical components
-
-Run tests:
+Run the test suite from the build directory:
 
 ```bash
 ctest --output-on-failure
@@ -205,105 +136,92 @@ ctest --output-on-failure
 
 ---
 
-# Build Instructions
+## Build Instructions
 
-Configure:
+The project uses CMake and requires a C++20-capable compiler, CMake, Ninja (for the generator shown below), GoogleTest and nlohmann-json.
+
+Configure the project from the repository root:
 
 ```bash
-mkdir build
-cd build
-cmake -G Ninja ..
+cmake -S . -B build -G Ninja
 ```
 
 Build:
 
 ```bash
-cmake --build .
+cmake --build build
 ```
 
-Run:
+Run the tests:
 
 ```bash
-./burgers1d
+ctest --test-dir build --output-on-failure
 ```
+
+The available applications are built as configured by CMake. Run an application from the build output directory using its generated executable name.
 
 ---
 
-# Project Structure
+## Project Structure
+
+The repository is organised broadly as follows:
 
 ```text
 CFD_WITH_CPP/
-
-include/
-    core/              Core data structures
-    numerics/          Numerical methods
-    physics/           Physics models and initial conditions
-    io/                Input/output infrastructure
-
-src/
-    core/
-    numerics/
-    physics/
-    io/
-
-apps/
-    Solver applications
-
-tests/
-    Google Test unit tests
-
-python/
-    Visualization and analysis tools
-
-config/
-    JSON simulation files
+├── include/
+│   ├── core/              Core data structures
+│   ├── numerics/
+│   │   ├── boundary/      Boundary conditions
+│   │   ├── flux/          Numerical fluxes
+│   │   ├── limiter/       Slope limiters
+│   │   ├── reconstruction/
+│   │   ├── spatial/       Spatial operators
+│   │   └── time/          Time integrators
+│   ├── physics/
+│   │   ├── equations/
+│   │   ├── exact_solutions/
+│   │   └── initial_conditions/
+│   └── io/                Input/output infrastructure
+├── src/                   Implementations
+├── apps/                  Solver applications
+├── tests/                 GoogleTest unit tests
+├── python/                Visualization and analysis tools
+├── config/                JSON simulation configurations
+└── comparison/            Numerical comparison data and tools
 ```
 
 ---
 
-# Future Development Roadmap
+## Development Roadmap
 
-## Numerical Methods
+### 1D compressible flow
 
-- Additional reconstruction schemes
-- Advanced slope limiters
-- WENO schemes
-- Euler equations
-- Shock tube problems
-- 2D finite-volume solver
-- Navier-Stokes equations
+1. Complete ghost-cell and boundary-condition integration.
+2. Validate Forward Euler, RK2 and SSPRK3 with boundary conditions, including intermediate Runge-Kutta stages.
+3. Validate the Burgers solver with ghost cells.
+4. Complete and verify the Sod shock-tube problem using the one-dimensional Euler equations.
+5. Validate MUSCL reconstruction and the implemented slope limiters on Euler solutions.
 
----
+### 2D incompressible flow
 
-## Software Engineering
+After establishing a reliable one-dimensional compressible-flow solver, move to a separate two-dimensional incompressible-flow formulation. This will require appropriate discretization of the incompressible governing equations and a suitable pressure-velocity coupling strategy, rather than assuming that the existing hyperbolic-equation framework can be reused unchanged.
 
-- Improved solver driver architecture
-- Generic factory framework
-- More extensive unit testing
-- Continuous integration
+Planned work includes:
 
----
+- Develop the two-dimensional mesh and field infrastructure required by the solver.
+- Implement the incompressible governing equations and pressure-velocity coupling.
+- Implement appropriate spatial discretization and boundary conditions.
+- Verify the solver against standard incompressible-flow benchmark problems.
 
-## High Performance Computing
+### High-performance computing
 
-Planned experiments:
+Once the numerical methods and solver behaviour are validated:
 
-- OpenMP shared-memory parallelism
-- MPI domain decomposition
-- SLURM-based workflows
-- GPU acceleration exploration
+- Explore MPI-based domain decomposition and parallel execution.
+- Investigate performance and scalability for larger simulations.
 
 ---
 
-# Long-Term Vision
+## Long-Term Vision
 
-The long-term goal is to evolve this repository into a small but well-structured CFD research framework.
-
-The emphasis is on:
-
-- correctness
-- clean architecture
-- numerical understanding
-- maintainability
-
-Performance optimizations are introduced gradually after establishing a reliable numerical foundation.
+The long-term goal is to evolve this repository into a small, well-structured CFD research framework. The emphasis is on numerical correctness, clear architecture, maintainability and a sound understanding of the underlying methods. Performance and parallel execution will be introduced progressively, after establishing a reliable numerical foundation.
