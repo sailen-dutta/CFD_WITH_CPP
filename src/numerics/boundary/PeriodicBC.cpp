@@ -1,6 +1,6 @@
 #include "numerics/boundary/PeriodicBC.h"
 
-void PeriodicBC::apply(Field1D& field) const {
+void PeriodicBC::apply(Field1D& field, double /* time */) const {
 	const std::size_t N = field.numPhysicalCells();
 	const std::size_t ng = field.numGhostCells();
 

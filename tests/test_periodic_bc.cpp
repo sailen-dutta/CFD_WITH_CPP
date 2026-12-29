@@ -24,7 +24,7 @@ TEST(PeriodicBCTest, OneGhostCell) {
 	field[5][0] = 50.0;
 
 	PeriodicBC boundary;
-	boundary.apply(field);
+	boundary.apply(field, 0.0);
 
 	/* Left ghost gets the rightmost physical cell value */
 	EXPECT_DOUBLE_EQ(field[0][0], 50.0);
@@ -55,7 +55,7 @@ TEST(PeriodicBCTest, TwoGhostCells) {
 	field[6][0] = 50.0;
 
 	PeriodicBC boundary;
-	boundary.apply(field);
+	boundary.apply(field, 0.0);
 
 	EXPECT_DOUBLE_EQ(field[0][0], 40.0);
 	EXPECT_DOUBLE_EQ(field[1][0], 50.0);
@@ -83,7 +83,7 @@ TEST(PeriodicBCTest, CopiesAllVariables) {
 	field[3][2] = 9.0;
 
 	PeriodicBC boundary;
-	boundary.apply(field);
+	boundary.apply(field, 0.0);
 	
 	EXPECT_DOUBLE_EQ(field[0][0], 7.0);
 	EXPECT_DOUBLE_EQ(field[0][1], 8.0);
@@ -103,7 +103,7 @@ TEST(PeriodicBCTest, NoGhostCells) {
 	}
 
 	PeriodicBC boundary;
-	boundary.apply(field);
+	boundary.apply(field, 0.0);
 
 	for (std::size_t i = 0; i < field.size(); ++i) {
 		EXPECT_DOUBLE_EQ(field[i][0], static_cast<double>(i+1));
