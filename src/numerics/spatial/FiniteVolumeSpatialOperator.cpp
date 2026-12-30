@@ -13,7 +13,7 @@ void FiniteVolumeSpatialOperator::computeRHS(const Field1D& u, Field1D& rhs) con
 		/* UL_left = State approaching the left interface from the left
 		 * UR_left = State approaching the left interface from the right
 		 * UL_right = State approaching the right interface from the left
-		 * UL_left = State approaching the right interface from the right
+		 * UR_right = State approaching the right interface from the right
 		 */ 
 		Vector UL_left(numVar);
 		Vector UL_right(numVar);

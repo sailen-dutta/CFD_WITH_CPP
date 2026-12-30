@@ -170,7 +170,7 @@ TEST(MUSCLReconstructionTest, PeriodicBoundaryWithTwoGhostCells){
     U[6][0] = 5.0;
 
     PeriodicBC boundary;
-    boundary.apply(U);
+    boundary.apply(U, 0.0);
 
     /* After applying periodic BC:
      * 0   1   2   3   4   5   6   7   8

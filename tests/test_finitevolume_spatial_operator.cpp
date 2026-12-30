@@ -3,6 +3,8 @@
 #include "numerics/reconstruction/PiecewiseConstantReconstruction.h"
 #include "physics/equations/BurgersEquation.h"
 #include "numerics/boundary/PeriodicBC.h"
+#include "numerics/reconstruction/MUSCLReconstruction.h"
+#include "numerics/limiter/MinmodLimiter.h"
 #include "core/Field1D.h"
 #include "core/Grid1D.h"
 #include <gtest/gtest.h>
@@ -27,12 +29,13 @@ TEST(FiniteVolumeSpatialOperatorTest, ConstantFieldHasZeroRHS){
 
     spatialOperator.computeRHS(U, rhs);
 
-    for (std::size_t i = 0; i < U.size(); ++i){
-        EXPECT_DOUBLE_EQ(rhs[i][0], 0.0);
+    for (std::size_t i = 0; i < U.numPhysicalCells(); ++i){
+		const std::size_t j = U.physicalIndex(i);
+        EXPECT_DOUBLE_EQ(rhs[j][0], 0.0);
     }
 }
 
-TEST(FiniteVolumeSpatialOperator, NonConstantBurgersField){
+TEST(FiniteVolumeSpatialOperatorTest, NonConstantBurgersField){
     /*
         Test the finite-volume spatial discretization for
         a non-constant Burgers solution.
@@ -71,7 +74,7 @@ TEST(FiniteVolumeSpatialOperator, NonConstantBurgersField){
    u[5][0] = 5.0;
 
    PeriodicBC boundary;
-   boundary.apply(u);
+   boundary.apply(u, 0.0);
 
    rhs.fill(0.0);
 
@@ -91,7 +94,7 @@ TEST(FiniteVolumeSpatialOperator, NonConstantBurgersField){
     }
 }
 
-TEST(FiniteVolumeSpatialOperator, ConstantFieldWithPeriodicBCProducesZeroRHS) {
+TEST(FiniteVolumeSpatialOperatorTest, ConstantFieldWithPeriodicBCProducesZeroRHS) {
 	Grid1D grid(0.0, 1.0, 5);
 
 	BurgersEquation equation;
@@ -111,7 +114,7 @@ TEST(FiniteVolumeSpatialOperator, ConstantFieldWithPeriodicBCProducesZeroRHS) {
 	U[5][0] = 3.0;
 
 	PeriodicBC boundary;
-	boundary.apply(U);
+	boundary.apply(U, 0.0);
 
 	rhs.fill(123.0);
 
@@ -129,7 +132,7 @@ TEST(FiniteVolumeSpatialOperator, ConstantFieldWithPeriodicBCProducesZeroRHS) {
 	EXPECT_DOUBLE_EQ(rhs[6][0], 123.0);
 }
 
-TEST(FiniteVolumeSpatialOperator, SingleNonZeroValueProducesExpectedRHS) {
+TEST(FiniteVolumeSpatialOperatorTest, SingleNonZeroValueProducesExpectedRHS) {
 	Grid1D grid(0.0, 1.0, 5);
 
 	BurgersEquation equation;
@@ -147,7 +150,7 @@ TEST(FiniteVolumeSpatialOperator, SingleNonZeroValueProducesExpectedRHS) {
 	U[2][0] = 1.0;
 
 	PeriodicBC boundary;
-	boundary.apply(U);
+	boundary.apply(U, 0.0);
 
 	rhs.fill(0.0);
 
@@ -161,7 +164,7 @@ TEST(FiniteVolumeSpatialOperator, SingleNonZeroValueProducesExpectedRHS) {
 	}
 }
 
-TEST(FiniteVolumeSpatialOperator, ConservativePropertyWithRandomFieldValues) {
+TEST(FiniteVolumeSpatialOperatorTest, ConservativePropertyWithRandomFieldValues) {
 	/* For a conservative FV operator with periodic boundaries, the interface fluxes cancel when summed over all physical cells */
 	Grid1D grid(0.0, 1.0, 5);
 
@@ -185,7 +188,7 @@ TEST(FiniteVolumeSpatialOperator, ConservativePropertyWithRandomFieldValues) {
 	}
 
 	PeriodicBC boundary;
-	boundary.apply(U);
+	boundary.apply(U, 0.0);
 
 	rhs.fill(0.0);
 
@@ -196,6 +199,81 @@ TEST(FiniteVolumeSpatialOperator, ConservativePropertyWithRandomFieldValues) {
 	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i) {
 		const std::size_t si = U.physicalIndex(i);
 		totalRHS += rhs[si][0];
+	}
+
+	EXPECT_NEAR(totalRHS, 0.0, 1e-12);
+}
+
+TEST(FiniteVolumeSpatialOperatorTest, MUSCLConstantFieldWithPeriodicBCProducesZeroRHS){
+	Grid1D grid(0.0, 1.0, 5);
+
+	BurgersEquation equation;
+	RusanovFlux flux;
+	MinmodLimiter limiter;
+	MUSCLReconstruction reconstruction(limiter);
+
+	Field1D U(grid, equation.numVariables(), 2);
+	Field1D rhs(grid, equation.numVariables(), 2);
+
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i){
+		const std::size_t j = U.physicalIndex(i);
+		U[j][0] = 2.0;
+	}
+
+	PeriodicBC bc;
+	bc.apply(U, 0.0);
+
+	/* Initialize rhs with a sentinel value */
+	rhs.fill(123.0);
+
+	FiniteVolumeSpatialOperator op(equation, flux, reconstruction);
+
+	op.computeRHS(U, rhs);
+
+	/* Physical cells RHS should be zero */
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i){
+		const std::size_t j = U.physicalIndex(i);
+		EXPECT_NEAR(rhs[j][0], 0.0, 1e-12);
+	}
+
+	/* Ghost cell values of rhs should remain unchanged */
+	for (std::size_t i = 0; i < U.numGhostCells(); ++i){
+		EXPECT_DOUBLE_EQ(rhs[i][0], 123.0);
+		EXPECT_DOUBLE_EQ(rhs[U.size() - i - 1][0], 123.0);
+	}
+}
+
+TEST(FiniteVolumeSpatialOperatorTest, MUSCLConservativePropertyWithPeriodicBC) {
+	Grid1D grid(0.0, 1.0, 5);
+
+	BurgersEquation equation;
+	RusanovFlux flux;
+	MinmodLimiter limiter;
+	MUSCLReconstruction reconstruction(limiter);
+
+	Field1D U(grid, equation.numVariables(), 2);
+	Field1D rhs(grid, equation.numVariables(), 2);
+
+	U[2][0] = 1.0;
+	U[3][0] = 2.0;
+	U[4][0] = 3.0;
+	U[5][0] = 2.0;
+	U[6][0] = 1.5;
+
+	rhs.fill(0.0);
+
+	PeriodicBC bc;
+	bc.apply(U, 0);
+
+	FiniteVolumeSpatialOperator op(equation, flux, reconstruction);
+
+	op.computeRHS(U, rhs);
+
+	double totalRHS = 0;
+	
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i){
+		const std::size_t j = U.physicalIndex(i);		
+		totalRHS += rhs[j][0] * grid.dx();
 	}
 
 	EXPECT_NEAR(totalRHS, 0.0, 1e-12);
