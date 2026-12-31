@@ -35,6 +35,19 @@ target_link_libraries(test_grid1d
 
 gtest_discover_tests(test_grid1d)
 
+add_executable(test_initial_conditions
+            test_initial_conditions.cpp
+)
+
+target_link_libraries(test_initial_conditions
+    PRIVATE
+        core
+        initial_conditions
+        GTest::gtest_main
+)
+
+gtest_discover_tests(test_initial_conditions)
+
 add_executable(test_upwind_scheme
     test_upwind_scheme.cpp
 )
