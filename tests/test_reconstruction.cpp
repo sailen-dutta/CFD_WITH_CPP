@@ -26,7 +26,7 @@ TEST(PiecewiseConstantReconstructionTest, ConstantField){
     EXPECT_DOUBLE_EQ(UR[0], 3.0);
 }
 
-TEST(PiecwiseReconstructionTest, UsesAdjacentCellValues){
+TEST(PiecwiseConstantReconstructionTest, UsesAdjacentCellValues){
     Grid1D grid(0.0, 1.0, 5);
     Field1D U(grid, 1);
 
@@ -84,6 +84,12 @@ TEST(PiecewiseConstantReconstructionTest, ReconstructionAtRighttBoundary) {
 
 	EXPECT_DOUBLE_EQ(UL[0], 10.0);
 	EXPECT_DOUBLE_EQ(UR[0], 50.0);
+}
+
+TEST(PiecewiseConstantReconstructionTest, RequiresOneGhostCell) {
+    PiecewiseConstantReconstruction reconstruction;
+    std::size_t numGhostCells = reconstruction.requiredGhostCells();
+    EXPECT_EQ(numGhostCells, 1);
 }
 
 
@@ -242,6 +248,13 @@ TEST(MUSCLReconstructionTest, MinModLimiterAtLocalMaximum) {
 
 	EXPECT_DOUBLE_EQ(UL[0], 3.0);
 	EXPECT_DOUBLE_EQ(UR[0], 2.5);
+}
+
+TEST(MUSCLReconstructionTest, RequiresTwoGhostCells){
+    UnlimitedLimiter limiter;
+    MUSCLReconstruction reconstruction(limiter);
+    std::size_t numGhostCells = reconstruction.requiredGhostCells();
+    EXPECT_EQ(numGhostCells, 2);
 }
 
 /* Reconstruction Factory tests. ReconstructionFactory requires SlopeLimiter&. We will use Unlimited limiter to satisfy the dependecy */

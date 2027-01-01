@@ -18,4 +18,6 @@ class Reconstruction {
                 uR ----------> Value reconstructed from right cell
         */
         virtual void reconstruct(const Field1D& U, size_t interface, Vector& UL, Vector& UR) const = 0;
+
+        virtual std::size_t requiredGhostCells() const noexcept = 0;
 };  

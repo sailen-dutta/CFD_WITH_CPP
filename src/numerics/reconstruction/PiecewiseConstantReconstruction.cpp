@@ -12,3 +12,4 @@ void PiecewiseConstantReconstruction::reconstruct(const Field1D& U, size_t inter
     UL = U[left];
     UR = U[right];
 }
+
