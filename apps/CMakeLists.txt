@@ -22,6 +22,7 @@ target_link_libraries(burgers1d
     initial_conditions
     flux
     spatial
+    boundaryconditions
     reconstruction
     time
     limiter
@@ -41,3 +42,22 @@ target_link_libraries(initialize_field
         initial_conditions
         writers
 )
+
+#add_executable(euler1d
+#	euler1d.cpp
+#)
+
+#target_link_libraries(euler1d
+#	PRIVATE
+#	core
+#	initial_conditions
+#	flux
+#	spatial
+#	reconstruction
+#	time
+#	limiter
+#	config
+#	writers
+#	output
+#)
+

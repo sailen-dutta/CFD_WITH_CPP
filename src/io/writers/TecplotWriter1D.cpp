@@ -29,12 +29,13 @@ void TecplotWriter1D::write(const Field1D& field, const std::string& filename){
     out << "\n";
 
     /* A single structured 1D zone with one point per computational cell */
-    out << "ZONE I=" << field.size() << ", F=POINT\n";
+    out << "ZONE I=" << field.numPhysicalCells() << ", F=POINT\n";
 
     /* Write one row per computational cell:
            x-coordinate   U0   U1   U2 ...
     */
-    for (size_t i = 0; i < field.size(); ++i){
+    for (size_t i = 0; i < field.numPhysicalCells(); ++i){
+        const std::size_t j = field.physicalIndex(i);
         /* Physical location of the cell centre */
         out << field.grid().x(i);
 
@@ -44,7 +45,7 @@ void TecplotWriter1D::write(const Field1D& field, const std::string& filename){
         k         : conserved variable index
         field[i][k]: k-th conserved variable in cell i*/
         for (std::size_t k = 0; k < numVariables; ++k){
-            out << " " << field[i][k];
+            out << " " << field[j][k];
         }
         out << "\n";
     }

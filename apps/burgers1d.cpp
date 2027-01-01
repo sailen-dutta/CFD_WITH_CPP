@@ -18,6 +18,7 @@
 #include "numerics/limiter/SlopeLimiter.h"
 #include "numerics/limiter/SlopeLimiterFactory.h"
 #include "numerics/flux/FluxFactory.h"
+#include "numerics/boundary/PeriodicBC.h"
 
 #include "io/config/ConfigReader.h"
 #include "io/output/OutputManager.h"
@@ -34,8 +35,9 @@
 double computeDt(const Field1D& u, const HyperbolicEquation& equation, double cfl, double& maxWaveSpeed){
     maxWaveSpeed = 0.0;
 
-    for (size_t i = 0; i < u.size(); ++i){
-        maxWaveSpeed = std::max(maxWaveSpeed,equation.maxWaveSpeed(u[i]));
+    for (size_t i = 0; i < u.numPhysicalCells(); ++i){
+        const std::size_t j = u.physicalIndex(i);
+        maxWaveSpeed = std::max(maxWaveSpeed,equation.maxWaveSpeed(u[j]));
     }
 
     if (maxWaveSpeed < 1e-12) return 1e-6;
@@ -56,16 +58,18 @@ int main(){
     
     Grid1D grid(cfg.x0, cfg.x1, cfg.nx);
     BurgersEquation equation;
-    Field1D u(grid,equation.numVariables());
-
-    /* Initial condition */
-    InitialConditionFactory::apply(cfg, u); 
     
     auto numerical_flux = FluxFactory::create(cfg.flux);
 
     auto limiter = SlopeLimiterFactory::create(cfg.limiter);
     
     auto reconstruction = ReconstructionFactory::create(cfg.reconstruction, *limiter);
+    auto numberOfGhostCells = reconstruction->requiredGhostCells();
+
+    Field1D u(grid,equation.numVariables(),numberOfGhostCells);
+
+    /* Initial condition */
+    InitialConditionFactory::apply(cfg, u);
 
     FiniteVolumeSpatialOperator spatial(equation, *numerical_flux, *reconstruction);
     
@@ -105,6 +109,7 @@ int main(){
     double t = 0.0;
     int output_counter = 0;
     int step = 0;
+    PeriodicBC bc;
 
     /* Time loop */
     while (t < cfg.t_final){
@@ -119,7 +124,7 @@ int main(){
             writer->write(u, OutputManager::makeFilename(output_counter++, extension, output_dir));
         }       
 
-        time_integrator->advance(u, spatial, dt);
+        time_integrator->advance(u, spatial, bc, t, dt);
 
         t += dt;
 
