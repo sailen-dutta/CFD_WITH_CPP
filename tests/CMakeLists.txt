@@ -201,6 +201,9 @@ target_link_libraries(test_euler
 		spatial
 		time
 		equations
+        flux
+        boundaryconditions
+        reconstruction
 		initial_conditions
 		GTest::gtest_main
 )

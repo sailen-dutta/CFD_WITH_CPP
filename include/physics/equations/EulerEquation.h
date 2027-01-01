@@ -11,4 +11,5 @@ class EulerEquation : public HyperbolicEquation {
 		double gamma() const;
 	private:
 		double gamma_;
+		void validateState(const Vector& U) const;
 };

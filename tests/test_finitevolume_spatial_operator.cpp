@@ -5,6 +5,7 @@
 #include "numerics/boundary/PeriodicBC.h"
 #include "numerics/reconstruction/MUSCLReconstruction.h"
 #include "numerics/limiter/MinmodLimiter.h"
+#include "physics/equations/EulerEquation.h"
 #include "core/Field1D.h"
 #include "core/Grid1D.h"
 #include <gtest/gtest.h>
@@ -279,5 +280,66 @@ TEST(FiniteVolumeSpatialOperatorTest, MUSCLConservativePropertyWithPeriodicBC) {
 	EXPECT_NEAR(totalRHS, 0.0, 1e-12);
 }
 
+TEST(FiniteVolumeSpatialOperatorTest, NonUniformEulerField) {
+	Grid1D grid(0.0, 1.0, 5);
+
+	EulerEquation equation;
+	RusanovFlux flux;
+	PiecewiseConstantReconstruction reconstruction;
+
+	Field1D U(grid, equation.numVariables(), 1);
+	Field1D rhs(grid, equation.numVariables(), 1);
+
+	/*
+        Conservative states:
+
+        Cell 0: [1.0, 0.0, 2.5]
+        Cell 1: [0.8, 0.0, 2.0]
+        Cell 2: [0.6, 0.0, 1.5]
+        Cell 3: [0.8, 0.0, 2.0]
+        Cell 4: [1.0, 0.0, 2.5]
+    */
+
+	const Vector states[] = {
+		{1.0, 0.0, 2.5},
+		{0.8, 0.0, 2.0},
+		{0.6, 0.0, 1.5},
+		{0.7, 0.0, 1.8},
+		{0.9, 0.0, 2.2}
+	};
+
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i){
+		U[U.physicalIndex(i)] = states[i];
+	}
+
+	PeriodicBC bc;
+	bc.apply(U, 0.0);
+
+	rhs.fill(123.0);
+
+	FiniteVolumeSpatialOperator op(equation, flux, reconstruction);
+	op.computeRHS(U, rhs);
+	EXPECT_DOUBLE_EQ(rhs[0][0], 123.0);
+	EXPECT_DOUBLE_EQ(rhs[U.size() - 1][0], 123.0);
+	
+	std::vector<Vector> interfaceFlux(U.numPhysicalCells());
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i) {
+		const std::size_t left = U.physicalIndex(i);
+		const std::size_t right = U.physicalIndex((i + 1) % U.numPhysicalCells());
+
+		interfaceFlux[i] = flux.compute(U[left], U[right], equation);
+	}
+
+	for (std::size_t i = 0; i < U.numPhysicalCells(); ++i) {
+    	const std::size_t j = U.physicalIndex(i);
+    	const std::size_t leftInterface = (i + U.numPhysicalCells() - 1) % U.numPhysicalCells();
+
+    	const Vector expectedRHS = -(interfaceFlux[i] - interfaceFlux[leftInterface]) / grid.dx();
+
+    	for (std::size_t k = 0; k < U.numVariables(); ++k) {
+        	EXPECT_NEAR(rhs[j][k], expectedRHS[k], 1e-12);
+    	}
+	}
+}
 
 
