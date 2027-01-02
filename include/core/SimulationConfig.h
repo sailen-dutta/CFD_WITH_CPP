@@ -12,6 +12,14 @@ struct SquarePulseConfig{
     double value   = 1.0;
 };
 
+struct SodShockTubeConfig{
+    double x_discontinuity = 0.5;
+};
+
+struct PhysicsConfig{
+    double gamma = 1.4;
+};
+
 struct SimulationConfig{
     double x0;
     double x1;
@@ -22,9 +30,12 @@ struct SimulationConfig{
 
     std::string equation;
     std::string initial_condition;
-
+    std::string boundary_condition;
+    
     GaussianConfig gaussian;
     SquarePulseConfig square_pulse;
+    SodShockTubeConfig sod_shock_tube;
+    PhysicsConfig physics;
 
     std::string flux;
     std::string reconstruction;

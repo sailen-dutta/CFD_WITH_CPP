@@ -23,7 +23,9 @@ SimulationConfig ConfigReader::read(const std::string& filename){
     cfg.t_final             = j["simulation"]["t_final"];
     cfg.cfl                 = j["simulation"]["cfl"];   
     cfg.equation            = j["physics"]["equation"];
+    cfg.physics.gamma       = j["physics"].value("gamma", cfg.physics.gamma);
     cfg.initial_condition   = j["initial_condition"]["type"];
+    cfg.boundary_condition  = j["boundary_condition"]["type"];
 
     if (j["initial_condition"].contains("gaussian")){
         cfg.gaussian.center = j["initial_condition"]["gaussian"].value("center", cfg.gaussian.center);
@@ -35,7 +37,11 @@ SimulationConfig ConfigReader::read(const std::string& filename){
         cfg.square_pulse.x_end   = j["initial_condition"]["square_pulse"].value("x_end", cfg.square_pulse.x_end);
         cfg.square_pulse.value   = j["initial_condition"]["square_pulse"].value("value", cfg.square_pulse.value);
     }
-     
+    
+    if (j["initial_condition"].contains("sod_shock_tube")){
+        cfg.sod_shock_tube.x_discontinuity = j["initial_condition"]["sod_shock_tube"].value("x_discontinuity", cfg.sod_shock_tube.x_discontinuity);
+    }
+
     cfg.flux                = j["numerics"]["flux"];
     cfg.reconstruction      = j["numerics"]["reconstruction"]["type"];
     cfg.limiter             = j["numerics"]["reconstruction"].value("limiter","unlimited");

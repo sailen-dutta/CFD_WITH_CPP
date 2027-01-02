@@ -91,7 +91,7 @@ TEST(TransmissiveBCTest, CopiesLastPhysicalCellToRightGhostCells){
 
     /* Check that BC is applied */
     for (std::size_t i = 0; i < 2; ++i) {
-        EXPECT_DOUBLE_EQ(u[i + u.numPhysicalCells() + u.numGhostCells() - 1][0], 5.5);
+        EXPECT_DOUBLE_EQ(u[i + u.numPhysicalCells() + u.numGhostCells()][0], 5.5);
     }    
 }
 

@@ -232,3 +232,20 @@ target_link_libraries(test_transmissive_bc
 )
 
 gtest_discover_tests(test_transmissive_bc)
+
+add_executable(test_config_reader
+    test_config_reader.cpp
+)
+
+target_link_libraries(test_config_reader
+    PRIVATE
+        config
+        GTest::gtest_main
+)
+
+target_compile_definitions(test_config_reader
+    PRIVATE
+        TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/test_data"
+)
+
+gtest_discover_tests(test_config_reader)

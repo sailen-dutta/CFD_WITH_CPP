@@ -1,0 +1,44 @@
+{
+    "mesh":{
+        "x0" : 0.0,
+        "x1" : 1.0,
+        "nx" : 201
+    },
+    
+    "simulation":{
+        "t_final" : 0.2,
+        "cfl"     : 0.5
+    },
+
+    "physics":{
+        "equation" : "euler",
+        "gamma"    : 1.4
+    },
+
+    "initial_condition":{
+        "type" : "sod_shock_tube",
+        "sod_shock_tube" : {
+            "x_discontinuity" : 0.5
+        }
+    },
+
+    "numerics":{
+        "flux" : "rusanov",
+        "reconstruction" : {
+            "type" : "piecewise_constant",
+            "limiter" : "unlimited"
+        },
+        "spatial_operator" : "finite_volume",
+        "time_integrator" : "ssprk3"
+    },
+
+    "boundary_condition":{
+        "type" : "transmissive"
+    },
+
+    "output":{
+        "format" : "tecplot",
+        "frequency" : 10,
+        "directory" : "results/sod_shock_tube"
+    }
+}
