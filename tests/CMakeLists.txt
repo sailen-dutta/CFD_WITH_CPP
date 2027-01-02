@@ -221,3 +221,14 @@ target_link_libraries(test_periodic_bc
 )
 
 gtest_discover_tests(test_periodic_bc)
+
+add_executable(test_transmissive_bc
+    test_transmissive_bc.cpp)
+
+target_link_libraries(test_transmissive_bc
+	PRIVATE
+		boundaryconditions
+		GTest::gtest_main
+)
+
+gtest_discover_tests(test_transmissive_bc)

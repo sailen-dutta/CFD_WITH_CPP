@@ -95,6 +95,7 @@ target_link_libraries(time
 
 add_library(boundaryconditions STATIC
 	boundary/PeriodicBC.cpp
+	boundary/TransmissiveBC.cpp
 )
 
 target_include_directories(boundaryconditions
